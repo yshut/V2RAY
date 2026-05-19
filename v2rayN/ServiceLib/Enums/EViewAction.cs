@@ -24,6 +24,7 @@ public enum EViewAction
     AddServerWindow,
     AddServer2Window,
     AddGroupServerWindow,
+    ResidentialIpWindow,
     DNSSettingWindow,
     RoutingSettingWindow,
     OptionSettingWindow,

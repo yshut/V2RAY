@@ -250,6 +250,8 @@ public class CoreManager
 
     private async Task<ProcessService?> RunProcessNormal(string fileName, CoreInfo? coreInfo, string configPath, bool displayLog)
     {
+        EnsureGeoAssets(coreInfo);
+
         var environmentVars = new Dictionary<string, string>();
         foreach (var kv in coreInfo.Environment)
         {
@@ -277,6 +279,35 @@ public class CoreManager
         AddProcessJob(procService.Handle);
 
         return procService;
+    }
+
+    private static void EnsureGeoAssets(CoreInfo? coreInfo)
+    {
+        if (coreInfo?.CoreType is not (ECoreType.Xray or ECoreType.v2fly or ECoreType.v2fly_v5))
+        {
+            return;
+        }
+
+        foreach (var fileName in new[] { "geoip.dat", "geosite.dat" })
+        {
+            var target = Utils.GetBinPath(fileName);
+            if (File.Exists(target))
+            {
+                continue;
+            }
+
+            foreach (var coreType in new[] { coreInfo.CoreType.ToString(), ECoreType.Xray.ToString(), ECoreType.v2fly.ToString() })
+            {
+                var source = Utils.GetBinPath(fileName, coreType);
+                if (!File.Exists(source))
+                {
+                    continue;
+                }
+
+                File.Copy(source, target, true);
+                break;
+            }
+        }
     }
 
     private void AddProcessJob(nint processHandle)

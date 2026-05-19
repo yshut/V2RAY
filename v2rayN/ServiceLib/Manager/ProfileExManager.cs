@@ -95,6 +95,8 @@ public class ProfileExManager
             IndexId = indexId,
             Delay = 0,
             Speed = 0,
+            IpPurityScore = -1,
+            IpPurity = string.Empty,
             Sort = 0,
             Message = string.Empty
         };
@@ -147,6 +149,15 @@ public class ProfileExManager
         var profileEx = GetProfileExItem(indexId);
 
         profileEx.Message = message;
+        IndexIdEnqueue(indexId);
+    }
+
+    public void SetIpPurity(string indexId, string ipPurity, int score)
+    {
+        var profileEx = GetProfileExItem(indexId);
+
+        profileEx.IpPurity = ipPurity;
+        profileEx.IpPurityScore = score;
         IndexIdEnqueue(indexId);
     }
 

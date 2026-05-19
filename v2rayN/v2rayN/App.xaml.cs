@@ -45,6 +45,11 @@ public partial class App : Application
             .BuildApp();
 
         base.OnStartup(e);
+
+        var mainWindow = new Views.MainWindow();
+        MainWindow = mainWindow;
+        mainWindow.Show();
+        mainWindow.Activate();
     }
 
     private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

@@ -62,6 +62,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             case ESpeedActionType.Mixedtest:
                 await RunMixedTestAsync(lstSelected, _config.SpeedTestItem.MixedConcurrencyCount, true, exitLoopKey);
                 break;
+
+            case ESpeedActionType.IpPurity:
+                await RunIpPurityBatchAsync(lstSelected, exitLoopKey);
+                break;
         }
     }
 
@@ -121,6 +125,11 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                     await UpdateFunc(it.IndexId, ResUI.Speedtesting, ResUI.SpeedtestingWait);
                     ProfileExManager.Instance.SetTestDelay(it.IndexId, 0);
                     ProfileExManager.Instance.SetTestSpeed(it.IndexId, 0);
+                    break;
+
+                case ESpeedActionType.IpPurity:
+                    await UpdateFunc(it.IndexId, ipPurity: ResUI.Speedtesting, ipPurityScore: -1);
+                    ProfileExManager.Instance.SetIpPurity(it.IndexId, ResUI.Speedtesting, -1);
                     break;
             }
         }
@@ -389,6 +398,83 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         await Task.WhenAll(tasks);
     }
 
+    private async Task RunIpPurityBatchAsync(List<ServerTestItem> lstSelected, string exitLoopKey, int pageSize = 0)
+    {
+        if (pageSize <= 0)
+        {
+            pageSize = lstSelected.Count < Global.SpeedTestPageSize ? lstSelected.Count : Global.SpeedTestPageSize;
+        }
+        var lstTest = GetTestBatchItem(lstSelected, pageSize);
+
+        foreach (var lst in lstTest)
+        {
+            if (ShouldStopTest(exitLoopKey))
+            {
+                await UpdateFunc("", ResUI.SpeedtestingSkip);
+                return;
+            }
+
+            await RunIpPurityAsync(lst, exitLoopKey);
+            await Task.Delay(100);
+        }
+    }
+
+    private async Task<bool> RunIpPurityAsync(List<ServerTestItem> selecteds, string exitLoopKey)
+    {
+        ProcessService processService = null;
+        try
+        {
+            processService = await CoreManager.Instance.LoadCoreConfigSpeedtest(selecteds);
+            if (processService is null)
+            {
+                return false;
+            }
+            await Task.Delay(1000);
+
+            using var concurrencySemaphore = new SemaphoreSlim(_config.SpeedTestItem.MixedConcurrencyCount);
+            List<Task> tasks = new();
+            foreach (var it in selecteds)
+            {
+                if (!it.AllowTest)
+                {
+                    await UpdateFunc(it.IndexId, ipPurity: ResUI.SpeedtestingSkip, ipPurityScore: -1);
+                    continue;
+                }
+
+                if (ShouldStopTest(exitLoopKey))
+                {
+                    return false;
+                }
+
+                await concurrencySemaphore.WaitAsync();
+                tasks.Add(Task.Run(async () =>
+                {
+                    try
+                    {
+                        await DoIpPurityTest(it);
+                    }
+                    finally
+                    {
+                        concurrencySemaphore.Release();
+                    }
+                }));
+            }
+            await Task.WhenAll(tasks);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+        }
+        finally
+        {
+            if (processService != null)
+            {
+                await processService?.StopAsync();
+            }
+        }
+        return true;
+    }
+
     private async Task<int> DoRealPing(ServerTestItem it)
     {
         var webProxy = new WebProxy($"socks5://{Global.Loopback}:{it.Port}");
@@ -415,6 +501,21 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             await UpdateFunc(it.IndexId, "", msg);
         });
+    }
+
+    private async Task DoIpPurityTest(ServerTestItem it)
+    {
+        var webProxy = new WebProxy($"socks5://{Global.Loopback}:{it.Port}");
+        var info = await ConnectionHandler.GetIpPurityInfo(webProxy, 10);
+        var display = info?.Display;
+        var score = info?.Score ?? -1;
+        if (display.IsNullOrEmpty())
+        {
+            display = ResUI.OperationFailed;
+        }
+
+        ProfileExManager.Instance.SetIpPurity(it.IndexId, display, score);
+        await UpdateFunc(it.IndexId, ipPurity: display, ipPurityScore: score);
     }
 
     private async Task<int> DoUdpTest(ServerTestItem it)
@@ -483,9 +584,9 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return lstTest;
     }
 
-    private async Task UpdateFunc(string indexId, string delay, string speed = "")
+    private async Task UpdateFunc(string indexId, string delay = "", string speed = "", string ipPurity = "", int? ipPurityScore = null)
     {
-        await _updateFunc?.Invoke(new() { IndexId = indexId, Delay = delay, Speed = speed });
+        await _updateFunc?.Invoke(new() { IndexId = indexId, Delay = delay, Speed = speed, IpPurity = ipPurity, IpPurityScore = ipPurityScore });
         if (indexId.IsNotEmpty() && speed.IsNotEmpty())
         {
             ProfileExManager.Instance.SetTestMessage(indexId, speed);

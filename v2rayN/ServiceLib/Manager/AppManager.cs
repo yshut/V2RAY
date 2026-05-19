@@ -79,12 +79,31 @@ public sealed class AppManager
         SQLiteHelper.Instance.CreateTable<ServerStatItem>();
         SQLiteHelper.Instance.CreateTable<RoutingItem>();
         SQLiteHelper.Instance.CreateTable<ProfileExItem>();
+        EnsureProfileExSchema();
         SQLiteHelper.Instance.CreateTable<DNSItem>();
         SQLiteHelper.Instance.CreateTable<FullConfigTemplateItem>();
 #pragma warning disable CS0618
         SQLiteHelper.Instance.CreateTable<ProfileGroupItem>();
 #pragma warning restore CS0618
         return true;
+    }
+
+    private static void EnsureProfileExSchema()
+    {
+        try
+        {
+            SQLiteHelper.Instance.Execute("alter table ProfileExItem add column IpPurityScore integer default -1");
+        }
+        catch
+        {
+        }
+        try
+        {
+            SQLiteHelper.Instance.Execute("alter table ProfileExItem add column IpPurity text");
+        }
+        catch
+        {
+        }
     }
 
     public bool InitComponents()
@@ -96,10 +115,17 @@ public sealed class AppManager
         _ = StatePort;
         _ = StatePort2;
 
-        Task.Run(async () =>
+        _ = Task.Run(async () =>
         {
-            await MigrateProfileExtra();
-        }).Wait();
+            try
+            {
+                await MigrateProfileExtra();
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog("MigrateProfileExtra", ex);
+            }
+        });
 
         return true;
     }

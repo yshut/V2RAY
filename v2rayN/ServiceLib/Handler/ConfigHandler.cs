@@ -138,6 +138,10 @@ public static class ConfigHandler
         {
             config.SpeedTestItem.UdpTestTarget = Global.UdpTestTargets.First();
         }
+        if (config.SpeedTestItem.IPAPIUrl.IsNullOrEmpty())
+        {
+            config.SpeedTestItem.IPAPIUrl = Global.IPAPIUrls.First();
+        }
 
         config.Mux4RayItem ??= new()
         {
@@ -922,6 +926,8 @@ public static class ConfigHandler
                               StreamSecurity = t.StreamSecurity,
                               Delay = t33?.Delay ?? 0,
                               Speed = t33?.Speed ?? 0,
+                              IpPurityScore = t33?.IpPurityScore ?? -1,
+                              IpPurity = t33?.IpPurity ?? string.Empty,
                               Sort = t33?.Sort ?? 0,
                               TodayDown = (t22?.TodayDown ?? 0).ToString("D16"),
                               TodayUp = (t22?.TodayUp ?? 0).ToString("D16"),
@@ -943,6 +949,7 @@ public static class ConfigHandler
                 EServerColName.StreamSecurity => lstProfile.OrderBy(t => t.StreamSecurity).ToList(),
                 EServerColName.DelayVal => lstProfile.OrderBy(t => t.Delay).ToList(),
                 EServerColName.SpeedVal => lstProfile.OrderBy(t => t.Speed).ToList(),
+                EServerColName.IpPurity => lstProfile.OrderBy(t => t.IpPurityScore).ToList(),
                 EServerColName.SubRemarks => lstProfile.OrderBy(t => t.Subid).ToList(),
                 EServerColName.TodayDown => lstProfile.OrderBy(t => t.TodayDown).ToList(),
                 EServerColName.TodayUp => lstProfile.OrderBy(t => t.TodayUp).ToList(),
@@ -963,6 +970,7 @@ public static class ConfigHandler
                 EServerColName.StreamSecurity => lstProfile.OrderByDescending(t => t.StreamSecurity).ToList(),
                 EServerColName.DelayVal => lstProfile.OrderByDescending(t => t.Delay).ToList(),
                 EServerColName.SpeedVal => lstProfile.OrderByDescending(t => t.Speed).ToList(),
+                EServerColName.IpPurity => lstProfile.OrderByDescending(t => t.IpPurityScore).ToList(),
                 EServerColName.SubRemarks => lstProfile.OrderByDescending(t => t.Subid).ToList(),
                 EServerColName.TodayDown => lstProfile.OrderByDescending(t => t.TodayDown).ToList(),
                 EServerColName.TodayUp => lstProfile.OrderByDescending(t => t.TodayUp).ToList(),
@@ -992,6 +1000,16 @@ public static class ConfigHandler
                 {
                     var maxSort = lstProfile.Max(t => t.Sort) + 10;
                     foreach (var item in lstProfile.Where(item => item.Speed <= 0))
+                    {
+                        ProfileExManager.Instance.SetSort(item.IndexId, maxSort);
+                    }
+
+                    break;
+                }
+            case EServerColName.IpPurity:
+                {
+                    var maxSort = lstProfile.Max(t => t.Sort) + 10;
+                    foreach (var item in lstProfile.Where(item => item.IpPurityScore < 0))
                     {
                         ProfileExManager.Instance.SetSort(item.IndexId, maxSort);
                     }

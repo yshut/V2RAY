@@ -20,11 +20,16 @@ public class ProfileItemModel : ReactiveObject
 
     public decimal Speed { get; set; }
 
+    public int IpPurityScore { get; set; }
+
     [Reactive]
     public string DelayVal { get; set; }
 
     [Reactive]
     public string SpeedVal { get; set; }
+
+    [Reactive]
+    public string IpPurity { get; set; }
 
     [Reactive]
     public string TodayUp { get; set; }

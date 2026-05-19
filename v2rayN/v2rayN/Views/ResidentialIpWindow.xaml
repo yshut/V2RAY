@@ -1,0 +1,201 @@
+<base:WindowBase
+    x:Class="v2rayN.Views.ResidentialIpWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="住宅 IP 通道"
+    Width="720"
+    Height="530"
+    x:TypeArguments="vms:ResidentialIpViewModel"
+    ResizeMode="CanResize"
+    ShowInTaskbar="False"
+    Style="{StaticResource WindowGlobal}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+
+    <DockPanel Margin="{StaticResource Margin16}">
+        <StackPanel
+            Margin="{StaticResource Margin8}"
+            HorizontalAlignment="Center"
+            DockPanel.Dock="Bottom"
+            Orientation="Horizontal">
+            <Button
+                x:Name="btnSave"
+                Width="100"
+                Content="{x:Static resx:ResUI.TbConfirm}"
+                IsDefault="True"
+                Style="{StaticResource DefButton}" />
+            <Button
+                x:Name="btnCancel"
+                Width="100"
+                Margin="{StaticResource MarginLeftRight8}"
+                Content="{x:Static resx:ResUI.TbCancel}"
+                IsCancel="True"
+                Style="{StaticResource DefButton}" />
+        </StackPanel>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                Grid.Row="0"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Margin="{StaticResource Margin4}"
+                Style="{StaticResource ModuleTitle}"
+                Text="住宅 IP 通道" />
+
+            <TextBlock
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="VPN 节点" />
+            <ComboBox
+                x:Name="cmbVpnProfile"
+                Grid.Row="1"
+                Grid.Column="1"
+                Margin="{StaticResource Margin4}"
+                DisplayMemberPath="Remarks"
+                Style="{StaticResource DefComboBox}" />
+
+            <TextBlock
+                Grid.Row="2"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="通道名称" />
+            <TextBox
+                x:Name="txtChainRemarks"
+                Grid.Row="2"
+                Grid.Column="1"
+                Margin="{StaticResource Margin4}"
+                Style="{StaticResource DefTextBox}" />
+
+            <TextBlock
+                Grid.Row="3"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="住宅 IP 名称" />
+            <TextBox
+                x:Name="txtResidentialRemarks"
+                Grid.Row="3"
+                Grid.Column="1"
+                Margin="{StaticResource Margin4}"
+                Style="{StaticResource DefTextBox}" />
+
+            <TextBlock
+                Grid.Row="4"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="浣忓畢 IP 浠ｇ悊" />
+            <TextBox
+                x:Name="txtResidentialProxy"
+                Grid.Row="4"
+                Grid.Column="1"
+                Margin="{StaticResource Margin4}"
+                Style="{StaticResource DefTextBox}" />
+
+            <TextBlock
+                Grid.Row="5"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="{x:Static resx:ResUI.LvServiceType}" />
+            <ComboBox
+                x:Name="cmbResidentialProtocol"
+                Grid.Row="5"
+                Grid.Column="1"
+                Width="180"
+                Margin="{StaticResource Margin4}"
+                HorizontalAlignment="Left"
+                Style="{StaticResource DefComboBox}" />
+
+            <TextBlock
+                Grid.Row="6"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="{x:Static resx:ResUI.LvAddress}" />
+            <TextBox
+                x:Name="txtAddress"
+                Grid.Row="6"
+                Grid.Column="1"
+                Margin="{StaticResource Margin4}"
+                Style="{StaticResource DefTextBox}" />
+
+            <TextBlock
+                Grid.Row="7"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="{x:Static resx:ResUI.LvPort}" />
+            <TextBox
+                x:Name="txtPort"
+                Grid.Row="7"
+                Grid.Column="1"
+                Width="180"
+                Margin="{StaticResource Margin4}"
+                HorizontalAlignment="Left"
+                Style="{StaticResource DefTextBox}" />
+
+            <TextBlock
+                Grid.Row="8"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="{x:Static resx:ResUI.TbUsername}" />
+            <TextBox
+                x:Name="txtUsername"
+                Grid.Row="8"
+                Grid.Column="1"
+                Margin="{StaticResource Margin4}"
+                Style="{StaticResource DefTextBox}" />
+
+            <TextBlock
+                Grid.Row="9"
+                Grid.Column="0"
+                Margin="{StaticResource Margin4}"
+                VerticalAlignment="Center"
+                Style="{StaticResource ToolbarTextBlock}"
+                Text="{x:Static resx:ResUI.TbId3}" />
+            <PasswordBox
+                x:Name="txtPassword"
+                Grid.Row="9"
+                Grid.Column="1"
+                Margin="{StaticResource Margin4}"
+                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbId3}"
+                Style="{StaticResource DefPasswordBox}" />
+        </Grid>
+    </DockPanel>
+</base:WindowBase>

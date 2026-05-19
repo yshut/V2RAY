@@ -168,6 +168,10 @@
                             Header="{x:Static resx:ResUI.menuSpeedServer}"
                             InputGestureText="Ctrl+T" />
                         <MenuItem
+                            x:Name="menuIpPurityTest"
+                            Height="{StaticResource MenuItemHeight}"
+                            Header="检测 IP 纯净度" />
+                        <MenuItem
                             x:Name="menuSortServerResult"
                             Height="{StaticResource MenuItemHeight}"
                             Header="{x:Static resx:ResUI.menuSortServerResult}" />
@@ -338,6 +342,12 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </base:MyDGTextColumn>
+                    <base:MyDGTextColumn
+                        Width="160"
+                        Binding="{Binding IpPurity}"
+                        ExName="IpPurity"
+                        Header="IP 纯净度"
+                        SortMemberPath="IpPurityScore" />
 
                     <base:MyDGTextColumn
                         x:Name="colTodayUp"

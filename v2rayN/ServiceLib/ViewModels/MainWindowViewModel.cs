@@ -22,6 +22,7 @@ public class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<Unit, Unit> AddCustomServerCmd { get; }
     public ReactiveCommand<Unit, Unit> AddPolicyGroupServerCmd { get; }
     public ReactiveCommand<Unit, Unit> AddProxyChainServerCmd { get; }
+    public ReactiveCommand<Unit, Unit> ResidentialIpCmd { get; }
     public ReactiveCommand<Unit, Unit> AddServerViaClipboardCmd { get; }
     public ReactiveCommand<Unit, Unit> AddServerViaScanCmd { get; }
     public ReactiveCommand<Unit, Unit> AddServerViaImageCmd { get; }
@@ -133,6 +134,10 @@ public class MainWindowViewModel : MyReactiveObject
         AddProxyChainServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.ProxyChain);
+        });
+        ResidentialIpCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await _updateView?.Invoke(EViewAction.ResidentialIpWindow, null);
         });
         AddServerViaClipboardCmd = ReactiveCommand.CreateFromTask(async () =>
         {

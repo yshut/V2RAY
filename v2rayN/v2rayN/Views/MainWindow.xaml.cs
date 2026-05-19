@@ -75,6 +75,7 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.AddCustomServerCmd, v => v.menuAddCustomServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddPolicyGroupServerCmd, v => v.menuAddPolicyGroupServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddProxyChainServerCmd, v => v.menuAddProxyChainServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.ResidentialIpCmd, v => v.menuResidentialIp).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddServerViaClipboardCmd, v => v.menuAddServerViaClipboard).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddServerViaScanCmd, v => v.menuAddServerViaScan).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddServerViaImageCmd, v => v.menuAddServerViaImage).DisposeWith(disposables);
@@ -209,6 +210,9 @@ public partial class MainWindow
                 }
 
                 return new AddGroupServerWindow((ProfileItem)obj).ShowDialog() ?? false;
+
+            case EViewAction.ResidentialIpWindow:
+                return new ResidentialIpWindow().ShowDialog() ?? false;
 
             case EViewAction.DNSSettingWindow:
                 return new DNSSettingWindow().ShowDialog() ?? false;

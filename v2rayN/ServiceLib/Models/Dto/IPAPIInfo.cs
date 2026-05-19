@@ -17,3 +17,10 @@ public class LocationInfo
 {
     public string? country_code { get; set; }
 }
+
+public class IpPurityInfo
+{
+    public string Display { get; set; } = string.Empty;
+    public int Score { get; set; } = -1;
+    public bool HasRiskData { get; set; }
+}

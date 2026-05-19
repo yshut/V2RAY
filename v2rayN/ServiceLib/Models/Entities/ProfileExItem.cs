@@ -8,6 +8,8 @@ public class ProfileExItem
 
     public int Delay { get; set; }
     public decimal Speed { get; set; }
+    public int IpPurityScore { get; set; }
+    public string? IpPurity { get; set; }
     public int Sort { get; set; }
     public string? Message { get; set; }
 }
